@@ -366,18 +366,36 @@ sub _error_path {
 }
 
 sub _throw_error {
-  my ( $self, $response, $method, $url, $message ) = @_;
+  my ( $self, $response, $method, $url, $message, %extra ) = @_;
   WWW::Picnic::Error->throw(
     message => $message,
     status  => $response->code,
     method  => $method,
     path    => $self->_error_path($url),
+    %extra,
   );
+}
+
+# The error code Picnic puts in the body of a failed call, e.g.
+# AUTH_INVALID_CRED, when the body is a JSON object that carries one.
+sub _api_error_code {
+  my ( $self, $response ) = @_;
+  my $content = $response->content;
+  return unless defined $content and length $content;
+  my $data = eval { $self->json->decode($content) };
+  return unless ref $data eq 'HASH' and ref $data->{error} eq 'HASH';
+  my $code = $data->{error}{code};
+  return unless defined $code and !ref $code and $code =~ /\A[A-Za-z0-9_.-]{1,64}\z/;
+  return $code;
 }
 
 sub _throw_http_error {
   my ( $self, $response, $method, $url ) = @_;
-  $self->_throw_error( $response, $method, $url, $response->status_line );
+  my $code = $self->_api_error_code($response);
+  $self->_throw_error( $response, $method, $url,
+    $response->status_line.( defined $code ? ' ('.$code.')' : '' ),
+    defined $code ? ( code => $code ) : (),
+  );
 }
 
 # The JSON of an answer: an empty body and a body that is no JSON are errors.

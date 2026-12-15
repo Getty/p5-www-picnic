@@ -5,6 +5,8 @@ Revision history for WWW-Picnic
       does, and the user agent and the agent default follow the Picnic app
       that the maintained clients mimic (okhttp/4.9.0, app 1.206.1); this is
       the attempt at the 401 that Dutch accounts got at the first login
+    - A rejected call names the error code that Picnic sends in the body, for
+      example AUTH_INVALID_CRED, in the message and in WWW::Picnic::Error->code
     - Fix 2FA flow: keep the pending token from login and send it together
       with X-Picnic-Agent and X-Picnic-Did on generate_2fa_code and
       verify_2fa_code; tolerate an empty verify_2fa_code response body

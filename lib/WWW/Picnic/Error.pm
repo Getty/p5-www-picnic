@@ -42,8 +42,9 @@ has message => (
 
 =attr message
 
-Human readable message: the HTTP status line of the failed call, or the
-reason the answer could not be used.
+Human readable message: the HTTP status line of the failed call, followed by
+the error code of Picnic in parentheses when there is one, or the reason the
+answer could not be used.
 
 =cut
 
@@ -69,6 +70,15 @@ has path => ( is => 'ro' );
 
 Path of the failed call, without host and scheme, with the query when the
 call had one, e.g. C</api/15/pages/search-page-results?search_term=haribo>.
+
+=cut
+
+has code => ( is => 'ro' );
+
+=attr code
+
+Error code Picnic names in the body of the failed call, e.g.
+C<AUTH_INVALID_CRED>. Undefined when the body carries none.
 
 =cut
 

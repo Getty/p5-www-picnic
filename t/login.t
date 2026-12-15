@@ -57,4 +57,34 @@ is( $request->header('Accept'), 'application/json', 'Accept' );
 is( $request->header('Content-Type'), 'application/json; charset=UTF-8', 'Content-Type' );
 ok( !defined $request->header('X-Picnic-Auth'), 'no token goes with the login' );
 
+# A rejected login says why: Picnic names the reason in an error code in the
+# body (python-picnic-api2 client.py reads error.code, AUTH_INVALID_CRED
+# among them; picnic-api http-client.ts throws the status and Picnic's code).
+{
+  my $p = WWW::Picnic->new( user => 'someone@example.com', pass => 'wrong' );
+  $p->http_agent->add_handler( request_send => sub {
+    my $response = HTTP::Response->new( 401, 'Unauthorized' );
+    $response->content( $json->encode({ error => { code => 'AUTH_INVALID_CRED', message => 'nope' } }) );
+    return $response;
+  });
+  my $err = do { eval { $p->login }; $@ };
+  isa_ok( $err, 'WWW::Picnic::Error', 'a rejected login' );
+  is( $err->status, 401, 'status' );
+  like( "$err", qr/401 Unauthorized \(AUTH_INVALID_CRED\)/, 'the message names status and code' );
+  is( eval { $err->code }, 'AUTH_INVALID_CRED', 'the error code of Picnic' );
+
+  # a body without a code, or with an odd one, leaves the message as it was
+  for my $body ( '', 'no json', '{"error":"flat"}', '{"error":{"code":"a b"}}', '{"error":{"code":["X"]}}' ) {
+    my $q = WWW::Picnic->new( user => 'someone@example.com', pass => 'wrong' );
+    $q->http_agent->add_handler( request_send => sub {
+      my $response = HTTP::Response->new( 401, 'Unauthorized' );
+      $response->content($body);
+      return $response;
+    });
+    my $e = do { eval { $q->login }; $@ };
+    ok( !defined eval { $e->code }, 'no code for body: '.( length $body ? $body : '(empty)' ) );
+    is( $e->message, '401 Unauthorized', 'message stays the status line' );
+  }
+}
+
 done_testing;
