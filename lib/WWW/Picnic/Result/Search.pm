@@ -36,14 +36,15 @@ sub _find_selling_units {
     if (exists $data->{sellingUnit} && ref $data->{sellingUnit} eq 'HASH') {
       my $unit = $data->{sellingUnit};
       my $id = $unit->{id};
-      # Deduplicate by ID
-      unless ($seen->{$id}++) {
+      # Deduplicate by ID, a unit without an ID has none to repeat
+      unless (defined $id and $seen->{$id}++) {
         push @units, $unit;
       }
     }
-    # Recurse into hash values
-    for my $val (values %$data) {
-      push @units, $self->_find_selling_units($val, $seen);
+    # Recurse into hash values, in the order of the keys: the order of the
+    # items must not change from one run to the next
+    for my $key (sort keys %$data) {
+      push @units, $self->_find_selling_units($data->{$key}, $seen);
     }
   }
   elsif (ref $data eq 'ARRAY') {

@@ -552,4 +552,26 @@ subtest 'the count of the cart methods is checked' => sub {
   like( ($ua->all_requests)[-1]->content, qr/"count"\s*:\s*"?4"?/, 'the count of the command line is sent' );
 };
 
+subtest 'the search items come in a fixed order' => sub {
+  # Units sit under several keys of one hash: the order must not depend on
+  # the hash order of the process.
+  my %body = map { ( $_ => { sellingUnit => { id => 's'.$_, name => 'Item '.$_ } } ) } 'a' .. 'h';
+  my $search = WWW::Picnic::Result::Search->new({ body => \%body });
+  is_deeply( [ map { $_->id } $search->all_items ],
+    [ map { 's'.$_ } 'a' .. 'h' ], 'the items follow the order of the keys' );
+
+  # A unit without an id is not a duplicate of another one without an id.
+  my @warnings;
+  local $SIG{__WARN__} = sub { push @warnings, @_ };
+  my $anonymous = WWW::Picnic::Result::Search->new({ body => [
+    { sellingUnit => { name => 'one' } },
+    { sellingUnit => { name => 'two' } },
+    { sellingUnit => { id => 's1', name => 'three' } },
+    { sellingUnit => { id => 's1', name => 'three again' } },
+  ] });
+  is_deeply( [ map { $_->name } $anonymous->all_items ],
+    [ qw( one two three ) ], 'units without an id are kept, a repeated id is dropped' );
+  is( scalar @warnings, 0, 'no warning for a unit without an id' ) or diag @warnings;
+};
+
 done_testing;
