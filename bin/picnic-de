@@ -18,6 +18,8 @@ exec { $picnic } $picnic, @ARGV or die "Cannot exec picnic: $!\n";
 
 __END__
 
+=encoding utf8
+
 =head1 SYNOPSIS
 
     picnic-de [options] <command> [arguments]

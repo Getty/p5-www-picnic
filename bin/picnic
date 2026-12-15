@@ -421,6 +421,8 @@ if (my $cmd = $commands{$command}) {
 
 __END__
 
+=encoding utf8
+
 =head1 SYNOPSIS
 
     picnic [options] <command> [arguments]
@@ -596,6 +598,31 @@ levels of subcategories to include (default: 0). Output is raw JSON.
 
 Get search suggestions for a partial search term. Useful for autocomplete
 functionality. Output is raw JSON.
+
+=head1 EXIT STATUS
+
+=over 4
+
+=item B<0>
+
+The command succeeded.
+
+=item B<1>
+
+C<--help> was given, or C<picnic add> found several products for the name and
+printed the matches instead of adding one.
+
+=item B<2>
+
+The command line is wrong: an unknown option, or no command.
+
+=item B<255>
+
+Any other failure (a non-zero status, usually 255); the message goes to standard error: missing credentials, an
+unknown command, a missing argument, a failed call to the API (see
+L<WWW::Picnic::Error>), or no 2FA code on standard input.
+
+=back
 
 =head1 ENVIRONMENT VARIABLES
 

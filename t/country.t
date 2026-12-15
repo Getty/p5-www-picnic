@@ -22,7 +22,8 @@ for my $country ( qw( de nl ), 'NL', 'De' ) {
 
 for my $country ( 'evil.example/', 'de/x', 'd', 'deu', '', 'd e', "de\n", 'd1', '../..' ) {
   my $p = eval { WWW::Picnic->new( %new, country => $country ) };
-  ok( !$p, 'country is refused: '.$country =~ s/\n/\\n/gr );
+  (my $shown = $country) =~ s/\n/\\n/g;
+  ok( !$p, 'country is refused: '.$shown );
   like( $@, qr/country/, 'the message names the country' ) unless $p;
 }
 
