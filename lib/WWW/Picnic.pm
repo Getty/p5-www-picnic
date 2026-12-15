@@ -156,25 +156,28 @@ and the name of the host in the certificate is checked.
 has http_agent_name => (
   is => 'ro',
   lazy => 1,
-  default => sub { 'okhttp/3.12.2' },
+  default => sub { 'okhttp/4.9.0' },
 );
 
 =attr http_agent_name
 
-User-Agent string sent with HTTP requests. Defaults to C<okhttp/3.12.2> to mimic
-the Picnic mobile app.
+User-Agent string sent with HTTP requests. Defaults to C<okhttp/4.9.0>, the HTTP client of the Picnic mobile
+app that the maintained clients mimic.
 
 =cut
 
 has picnic_agent => (
   is => 'ro',
   lazy => 1,
-  default => sub { '30100;1.15.232-15154' },
+  default => sub { '30100;1.206.1-#15408' },
 );
 
 =attr picnic_agent
 
-Picnic agent identifier string. Defaults to Android app version.
+Picnic agent identifier string, sent as C<X-Picnic-Agent> with the login, the
+2FA calls and every authenticated request. Defaults to C<30100;1.206.1-#15408>,
+the Android app version whose answers the result classes parse; newer app
+versions get the page endpoints in a different format.
 
 =cut
 
@@ -211,6 +214,8 @@ sub login {
   my $request = HTTP::Request->new( POST => $url );
   $request->header('Accept' => 'application/json');
   $request->header('Content-Type' => 'application/json; charset=UTF-8');
+  $request->header('X-Picnic-Agent' => $self->picnic_agent );
+  $request->header('X-Picnic-Did' => $self->picnic_did );
   $request->content($self->json->encode({
     key => $self->user,
     secret => md5_hex($self->pass),
@@ -242,6 +247,8 @@ sub login {
 
 Authenticates with the Picnic API. Returns a L<WWW::Picnic::Result::Login>
 object that indicates whether two-factor authentication is required.
+
+The request carries C<X-Picnic-Agent> and C<X-Picnic-Did> like the app does.
 
 If 2FA is not required, the auth token is cached automatically. If 2FA is
 required, the pending token from the response is kept separately and sent with
