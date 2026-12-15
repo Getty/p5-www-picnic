@@ -146,8 +146,10 @@ my $picnic = WWW::Picnic->new(
 );
 
 # Handle login with 2FA support
+# Returns the login result and whether a 2FA code was verified on the way.
 sub do_login {
   my $login = $picnic->login;
+  my $verified = 0;
   if ($login->requires_2fa) {
     print STDERR "2FA required. Requesting SMS code...\n";
     $picnic->generate_2fa_code;
@@ -157,8 +159,9 @@ sub do_login {
     chomp $code;
     $picnic->verify_2fa_code($code);
     print STDERR "2FA verified successfully!\n";
+    $verified = 1;
   }
-  return $login;
+  return wantarray ? ( $login, $verified ) : $login;
 }
 
 sub output {
@@ -176,10 +179,10 @@ sub output {
 
 my %commands = (
   login => sub {
-    my $login = do_login();
+    my ( $login, $verified ) = do_login();
     print "Logged in successfully!\n";
     print "User ID: ", $login->user_id // 'N/A', "\n";
-    print "Authenticated: ", $login->is_authenticated ? "yes" : "no", "\n";
+    print "Authenticated: ", $login->is_authenticated || $verified ? "yes" : "no", "\n";
   },
 
   user => sub {

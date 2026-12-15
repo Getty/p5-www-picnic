@@ -31,6 +31,7 @@ local $ENV{PICNIC_PASS} = 'secret';
   my ( $exit, $out, $err ) = picnic( "123456\n", 'login' );
   is( $exit, 0, 'login with the SMS code: exit 0' ) or diag $err;
   like( $out, qr/Logged in successfully/, 'login with the SMS code: reported' );
+  like( $out, qr/^Authenticated: yes$/m, 'login with the SMS code: authenticated after the code' );
   like( $err, qr/2FA verified successfully/, 'the code was verified' );
 }
 

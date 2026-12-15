@@ -16,6 +16,7 @@ Revision history for WWW-Picnic
       message instead of a perl warning
     - picnic-de and picnic-nl start picnic also from a directory with a space
       in its name
+    - picnic login reports "Authenticated: yes" after the 2FA code was verified
     - Fix 2FA flow: keep the pending token from login and send it together
       with X-Picnic-Agent and X-Picnic-Did on generate_2fa_code and
       verify_2fa_code; tolerate an empty verify_2fa_code response body
