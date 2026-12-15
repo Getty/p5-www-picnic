@@ -1,48 +1,46 @@
 Revision history for WWW-Picnic
 
 {{$NEXT}}
-    - Login: the request carries X-Picnic-Agent and X-Picnic-Did like the app
-      does, and the user agent and the agent default follow the Picnic app
-      that the maintained clients mimic (okhttp/4.9.0, app 1.206.1); this is
-      the attempt at the 401 that Dutch accounts got at the first login
-    - A rejected call names the error code that Picnic sends in the body, for
-      example AUTH_INVALID_CRED, in the message and in WWW::Picnic::Error->code
-    - country must be two letters and api_version a whole number of 15 or
-      higher, both are part of the host and the path of every request; the
-      country is turned to lower case
-    - The items of a search come in the same order on every run, and an item
-      without an id no longer hides the next one without an id
-    - picnic: no SMS code on standard input (end of input) ends with a clear
-      message instead of a perl warning
-    - picnic-de and picnic-nl start picnic also from a directory with a space
-      in its name
-    - picnic login reports "Authenticated: yes" after the 2FA code was verified
+    - Login: the request carries X-Picnic-Agent and X-Picnic-Did like the
+      app does, and the user agent (okhttp/4.9.0) and the app version
+      (1.206.1) follow the Picnic app that the maintained clients mimic;
+      this is the attempt at the 401 that Dutch accounts got at the very
+      first login
     - Fix 2FA flow: keep the pending token from login and send it together
       with X-Picnic-Agent and X-Picnic-Did on generate_2fa_code and
       verify_2fa_code; tolerate an empty verify_2fa_code response body
-    - The cpanfile names every library the code loads, including
-      LWP::Protocol::https for the https transport and URI for the escaping,
-      and pins no version where there is none
+    - A failed call throws a WWW::Picnic::Error that names the status, the
+      method and the path, and the error code Picnic sends in the body (for
+      example AUTH_INVALID_CRED), also in WWW::Picnic::Error->code
     - request retries once after a 401: the cached token is dropped and the
       client logs in again, so long-running processes survive an expired
-      session; remove the unused _auth_cache time bookkeeping
-    - A redirect is not followed, a failed request throws a
-      WWW::Picnic::Error that names the status, the method and the path
-    - The requests get a timeout of 30 seconds and the name of the host
-      in the certificate is checked
-    - The answer is checked before it is used: a body that is no JSON and an
-      empty body are errors, only verify_2fa_code tolerates an empty body
+      session
+    - A redirect is not followed, so the session token never reaches a
+      foreign host; requests time out after 30 seconds and the name of the
+      host in the certificate is checked
+    - The answer is checked before it is used: a body that is no JSON and
+      an empty body are errors, only verify_2fa_code tolerates an empty body
+    - country must be two letters (it is turned to lower case) and
+      api_version a whole number of 15 or higher, both are part of the host
+      and the path of every request
     - The product id of get_article is sent as one escaped path segment, the
       values '', '.' and '..' are refused
-    - The documentation tells what the methods return: the results are
-      WWW::Picnic::Result::* objects
-    - The product methods check their argument: get_article, add_to_cart,
-      remove_from_cart, set_delivery_slot and search croak when the id or
-      the search term is missing or empty
-    - The count of add_to_cart and remove_from_cart is checked: it must be
-      a positive integer
-    - The description of the module does not carry the marker WORK IN PROGRESS
-      any more
+    - get_article, add_to_cart, remove_from_cart, set_delivery_slot and
+      search croak when the id or the search term is missing or empty, and
+      the count of add_to_cart and remove_from_cart must be a positive
+      integer
+    - The items of a search come in the same order on every run, and an item
+      without an id no longer hides the next one without an id
+    - picnic: no SMS code on standard input ends with a clear message, and
+      login reports "Authenticated: yes" after the code was verified
+    - picnic-de and picnic-nl start picnic also from a directory with a
+      space in its name
+    - The cpanfile names every library the code loads, including
+      LWP::Protocol::https for https and URI, and states the minimum Perl,
+      5.10
+    - The documentation tells what the methods return, covers every public
+      method and attribute, and the picnic program documents its exit status;
+      the description no longer carries the marker WORK IN PROGRESS
 
 0.101     2026-09-18 03:23:15Z
     - Enable UTF-8 and convert_blessed for JSON::MaybeXS
@@ -52,31 +50,18 @@ Revision history for WWW-Picnic
       instead of the raw hashref
 
 0.100     2026-01-11 06:17:48Z
+    - Add result classes for all API responses: WWW::Picnic::Result (the
+      base class with access to the raw data), ::Login, ::User, ::Cart,
+      ::DeliverySlots, ::DeliverySlot, ::Search, ::SearchResult and
+      ::Article
+    - Add two-factor authentication: generate_2fa_code and verify_2fa_code
+    - Add the command line programs picnic, picnic-de and picnic-nl, with
+      English, German and Dutch output chosen by PICNIC_LANG
+    - Follow the API of the Picnic app: client id 30100, the required
+      X-Picnic-Agent and X-Picnic-Did headers, the search endpoint
+      pages/search-page-results and its nested sellingUnit answer
+    - Fix the UTF-8 handling in the output of the command line programs
 
- - Added Result classes for all API responses:
-   - WWW::Picnic::Result base class with raw data access
-   - WWW::Picnic::Result::Login for authentication responses
-   - WWW::Picnic::Result::User for user profile data
-   - WWW::Picnic::Result::Cart for shopping cart
-   - WWW::Picnic::Result::DeliverySlots and DeliverySlot
-   - WWW::Picnic::Result::Search and SearchResult
-   - WWW::Picnic::Result::Article for product details
- - Added 2FA authentication support (generate_2fa_code, verify_2fa_code)
- - Added CLI tools: picnic, picnic-de, picnic-nl
- - Added localization support (en, de, nl) via PICNIC_LANG
- - Added MockUA for offline testing
- - Fixed API compatibility:
-   - Updated client_id to 30100
-   - Added required X-Picnic-Agent and X-Picnic-Did headers
-   - Updated search endpoint to pages/search-page-results
-   - Handle nested sellingUnit response format
- - Fixed UTF-8 handling in CLI output formatting
-
-0.002     Repository migration
-
- - Repository migration to p5-www-picnic
- - Update documentation and metadata
-
-0.001     2020-12-13
-
- - First setup with basic functionality
+0.001     2020-12-13 20:48:43Z
+    - First release: the client with login, user, cart, delivery slots and
+      search
