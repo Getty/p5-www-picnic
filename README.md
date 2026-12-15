@@ -3,7 +3,11 @@
 [![CPAN Version](https://img.shields.io/cpan/v/WWW-Picnic.svg)](https://metacpan.org/pod/WWW::Picnic)
 [![License](https://img.shields.io/cpan/l/WWW-Picnic.svg)](https://metacpan.org/pod/WWW::Picnic)
 
-Perl library and CLI to access the Picnic Supermarket API.
+Perl library and command line client for the Picnic Supermarket API (Germany
+and the Netherlands): log in, search products, fill the cart, look at the
+delivery slots. Two-factor authentication by SMS is supported.
+
+It needs Perl 5.10 or newer.
 
 ## Installation
 
@@ -27,6 +31,9 @@ export PICNIC_PASS='yourpassword'
 export PICNIC_COUNTRY='de'  # de or nl
 export PICNIC_LANG='en'     # en, de, or nl
 ```
+
+With two-factor authentication the program asks Picnic to send the SMS code and
+reads it from standard input.
 
 ### Commands
 
@@ -82,6 +89,7 @@ The count of `add` and `remove` is a positive integer, one when it is left out.
 ## Library Usage
 
 ```perl
+use v5.10;
 use WWW::Picnic;
 
 my $picnic = WWW::Picnic->new(
@@ -143,16 +151,29 @@ All API methods return typed result objects:
 - `WWW::Picnic::Result::Search` - Search results
 - `WWW::Picnic::Result::SearchResult` - Individual search item
 - `WWW::Picnic::Result::Article` - Product details
+- `WWW::Picnic::Result::Categories` - Categories of the store
+- `WWW::Picnic::Result::Suggestions` - Search suggestions
 
 All result objects provide a `raw` method to access the underlying API response.
+
+## Errors
+
+A failed call throws a `WWW::Picnic::Error` that names the HTTP status, the
+method and the path, and the error code Picnic sends (for example
+`AUTH_INVALID_CRED`), when there is one. It stringifies to its message.
+
+## Documentation
+
+The full documentation is in the POD: `perldoc WWW::Picnic`, `perldoc picnic`,
+or on [MetaCPAN](https://metacpan.org/pod/WWW::Picnic).
 
 ## Testing
 
 ```bash
 # Offline tests (using MockUA)
-prove -l t/
+prove -lr t
 
-# Live API tests (requires credentials)
+# Live API tests (they use a real Picnic account: only with your own credentials)
 TEST_WWW_PICNIC_USER='your@email.com' \
 TEST_WWW_PICNIC_PASS='password' \
 TEST_WWW_PICNIC_COUNTRY='de' \
