@@ -4,6 +4,10 @@ use warnings;
 use Test::More;
 use IPC::Open3;
 use Symbol qw( gensym );
+use File::Temp qw( tempdir );
+use File::Copy qw( copy );
+use File::Spec;
+use Cwd qw( getcwd );
 
 # bin/picnic as a process, against the MockUA: no request leaves the machine.
 
@@ -36,6 +40,31 @@ local $ENV{PICNIC_PASS} = 'secret';
   isnt( $exit, 0, 'no SMS code: exit is not 0' );
   unlike( $err, qr/uninitialized/, 'no SMS code: no perl warning' );
   like( $err, qr/No 2FA code/, 'no SMS code: the message says what is missing' );
+}
+
+# picnic-de and picnic-nl hand over to the picnic next to them, also when the
+# directory has a space in its name and no argument is given (a one-string
+# exec goes through the shell).
+for my $wrapper ( qw( picnic-de picnic-nl ) ) {
+  my ( $country ) = $wrapper =~ /-(\w+)\z/;
+  my $root = getcwd;
+  my $dir = File::Spec->catdir( tempdir( CLEANUP => 1 ), 'a dir with spaces' );
+  mkdir $dir or die "cannot create $dir: $!";
+  copy( File::Spec->catfile( $root, 'bin', $wrapper ), File::Spec->catfile( $dir, $wrapper ) ) or die $!;
+  my $stub = File::Spec->catfile( $dir, 'picnic' );
+  open my $fh, '>', $stub or die "cannot write $stub: $!";
+  print {$fh} "#!$^X\nprint join(' ', \$ENV{PICNIC_LANG}, \$ENV{PICNIC_COUNTRY}, \@ARGV), qq{\\n};\n";
+  close $fh;
+  chmod 0755, $stub, File::Spec->catfile( $dir, $wrapper );
+  local $ENV{PICNIC_LANG};
+  local $ENV{PICNIC_COUNTRY};
+  for my $args ( [], [ 'slots', '--raw' ] ) {
+    my $name = $wrapper.' with '.( @$args ? 'arguments' : 'no argument' );
+    open my $out, '-|', $^X, File::Spec->catfile( $dir, $wrapper ), @$args or die "cannot run $wrapper: $!";
+    my $line = do { local $/; scalar <$out> } // '';
+    close $out;
+    is( $line, join( ' ', $country, $country, @$args )."\n", $name.': language, country and arguments reach picnic' );
+  }
 }
 
 done_testing;

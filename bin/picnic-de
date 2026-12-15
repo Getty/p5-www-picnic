@@ -11,7 +11,10 @@ use FindBin;
 $ENV{PICNIC_LANG}    //= 'de';
 $ENV{PICNIC_COUNTRY} //= 'de';
 
-exec("$FindBin::Bin/picnic", @ARGV) or die "Cannot exec picnic: $!\n";
+my $picnic = "$FindBin::Bin/picnic";
+
+# the list form with the program in braces never goes through the shell
+exec { $picnic } $picnic, @ARGV or die "Cannot exec picnic: $!\n";
 
 __END__
 
