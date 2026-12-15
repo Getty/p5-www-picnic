@@ -153,6 +153,7 @@ sub do_login {
     $picnic->generate_2fa_code;
     print STDERR "Enter the SMS code: ";
     my $code = <STDIN>;
+    die "\nNo 2FA code entered.\n" unless defined $code;
     chomp $code;
     $picnic->verify_2fa_code($code);
     print STDERR "2FA verified successfully!\n";

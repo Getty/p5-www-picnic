@@ -12,6 +12,8 @@ Revision history for WWW-Picnic
       country is turned to lower case
     - The items of a search come in the same order on every run, and an item
       without an id no longer hides the next one without an id
+    - picnic: no SMS code on standard input (end of input) ends with a clear
+      message instead of a perl warning
     - Fix 2FA flow: keep the pending token from login and send it together
       with X-Picnic-Agent and X-Picnic-Did on generate_2fa_code and
       verify_2fa_code; tolerate an empty verify_2fa_code response body
