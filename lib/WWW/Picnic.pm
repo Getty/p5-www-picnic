@@ -96,26 +96,37 @@ Client identifier for API requests. Defaults to C<30100> (Android app).
 =cut
 
 has api_version => (
-  isa => sub { $_[0] >= 15 },
+  isa => sub {
+    croak __PACKAGE__.": api_version must be a whole number of 15 or higher"
+      unless defined $_[0] and $_[0] =~ /\A[0-9]+\z/ and $_[0] >= 15;
+  },
   is => 'ro',
   default => sub { 15 },
 );
 
 =attr api_version
 
-Picnic API version number. Must be 15 or higher. Defaults to C<15>.
+Picnic API version number. Must be a whole number of 15 or higher, anything
+else croaks. Defaults to C<15>.
 
 =cut
 
 has country => (
   is => 'ro',
+  isa => sub {
+    croak __PACKAGE__.": country must be a two-letter country code"
+      unless defined $_[0] and $_[0] =~ /\A[a-z]{2}\z/;
+  },
+  coerce => sub { defined $_[0] ? lc $_[0] : $_[0] },
   default => sub { 'de' },
 );
 
 =attr country
 
 Two-letter country code for your Picnic account. Supported values are C<de> (Germany)
-and C<nl> (Netherlands). Defaults to C<de>.
+and C<nl> (Netherlands). Defaults to C<de>. The code is turned to lower case;
+anything but two letters croaks, as the code becomes the host name of every
+request.
 
 =cut
 
