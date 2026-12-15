@@ -2,6 +2,7 @@ package WWW::Picnic::Result::Login;
 # ABSTRACT: Picnic login result with 2FA status
 our $VERSION = '0.102';
 use Moo;
+use namespace::clean;
 
 extends 'WWW::Picnic::Result';
 

@@ -2,6 +2,7 @@ package WWW::Picnic::Result::User;
 # ABSTRACT: Picnic user account information
 our $VERSION = '0.102';
 use Moo;
+use namespace::clean;
 
 extends 'WWW::Picnic::Result';
 

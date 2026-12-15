@@ -2,6 +2,7 @@ package WWW::Picnic::Result::DeliverySlots;
 # ABSTRACT: Collection of Picnic delivery slots
 our $VERSION = '0.102';
 use Moo;
+use namespace::clean;
 
 extends 'WWW::Picnic::Result';
 
@@ -22,15 +23,13 @@ the list of available delivery time slots.
 
 =cut
 
-has delivery_slots => (
-  is => 'ro',
-  lazy => 1,
-  default => sub {
-    my $self = shift;
-    my $slots = $self->_get('delivery_slots') || [];
-    return [ map { WWW::Picnic::Result::DeliverySlot->new($_) } @$slots ];
-  },
-);
+has delivery_slots => ( is => 'lazy' );
+
+sub _build_delivery_slots {
+  my ( $self ) = @_;
+  my $slots = $self->_get('delivery_slots') || [];
+  return [ map { WWW::Picnic::Result::DeliverySlot->new($_) } @$slots ];
+}
 
 =attr delivery_slots
 

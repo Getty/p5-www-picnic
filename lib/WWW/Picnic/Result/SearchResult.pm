@@ -2,6 +2,7 @@ package WWW::Picnic::Result::SearchResult;
 # ABSTRACT: Picnic product search result item
 our $VERSION = '0.102';
 use Moo;
+use namespace::clean;
 
 extends 'WWW::Picnic::Result';
 

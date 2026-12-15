@@ -2,6 +2,7 @@ package WWW::Picnic::Result::Search;
 # ABSTRACT: Picnic search results collection
 our $VERSION = '0.102';
 use Moo;
+use namespace::clean;
 
 extends 'WWW::Picnic::Result';
 
@@ -57,15 +58,13 @@ sub _find_selling_units {
   return @units;
 }
 
-has items => (
-  is => 'ro',
-  lazy => 1,
-  default => sub {
-    my $self = shift;
-    my @units = $self->_find_selling_units($self->raw);
-    return [ map { WWW::Picnic::Result::SearchResult->new($_) } @units ];
-  },
-);
+has items => ( is => 'lazy' );
+
+sub _build_items {
+  my ( $self ) = @_;
+  my @units = $self->_find_selling_units($self->raw);
+  return [ map { WWW::Picnic::Result::SearchResult->new($_) } @units ];
+}
 
 =attr items
 

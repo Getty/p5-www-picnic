@@ -7,6 +7,7 @@ use Carp qw( croak );
 use JSON::MaybeXS;
 use HTTP::Request;
 use LWP::UserAgent;
+use URI;
 use Digest::MD5 qw( md5_hex );
 use URI::Escape qw(uri_escape_utf8);
 
@@ -20,6 +21,8 @@ use WWW::Picnic::Result::Search;
 use WWW::Picnic::Result::Article;
 use WWW::Picnic::Result::Categories;
 use WWW::Picnic::Result::Suggestions;
+
+use namespace::clean;
 
 =head1 SYNOPSIS
 
@@ -132,27 +135,34 @@ request.
 
 sub api_endpoint {
   my ( $self ) = @_;
-  return sprintf('https://storefront-prod.%s.picnicinternational.com/api/%s', $self->country, "".$self->api_version."");
+  return 'https://storefront-prod.'.$self->country.'.picnicinternational.com/api/'.$self->api_version;
 }
 
-has http_agent => (
-  is => 'ro',
-  lazy => 1,
-  default => sub {
-    my $self = shift;
-    # No redirect is followed: a 3xx is an error, and the session token in
-    # X-Picnic-Auth must not reach a foreign target.
-    # The request does not hang for minutes, and the name of the host in the
-    # certificate is checked whatever the environment says.
-    my $ua = LWP::UserAgent->new(
-      max_redirect => 0,
-      timeout      => 30,
-      ssl_opts     => { verify_hostname => 1 },
-    );
-    $ua->agent($self->http_agent_name);
-    return $ua;
-  },
-);
+=method api_endpoint
+
+    say $picnic->api_endpoint;  # https://storefront-prod.de.picnicinternational.com/api/15
+
+Returns the base URL of the API for the L</country> and the L</api_version>
+of the client. The path of every call is appended to it.
+
+=cut
+
+has http_agent => ( is => 'lazy' );
+
+sub _build_http_agent {
+  my ( $self ) = @_;
+  # No redirect is followed: a 3xx is an error, and the session token in
+  # X-Picnic-Auth must not reach a foreign target.
+  # The request does not hang for minutes, and the name of the host in the
+  # certificate is checked whatever the environment says.
+  my $ua = LWP::UserAgent->new(
+    max_redirect => 0,
+    timeout      => 30,
+    ssl_opts     => { verify_hostname => 1 },
+  );
+  $ua->agent($self->http_agent_name);
+  return $ua;
+}
 
 =attr http_agent
 
@@ -164,11 +174,9 @@ and the name of the host in the certificate is checked.
 
 =cut
 
-has http_agent_name => (
-  is => 'ro',
-  lazy => 1,
-  default => sub { 'okhttp/4.9.0' },
-);
+has http_agent_name => ( is => 'lazy' );
+
+sub _build_http_agent_name { 'okhttp/4.9.0' }
 
 =attr http_agent_name
 
@@ -177,11 +185,9 @@ app that the maintained clients mimic.
 
 =cut
 
-has picnic_agent => (
-  is => 'ro',
-  lazy => 1,
-  default => sub { '30100;1.206.1-#15408' },
-);
+has picnic_agent => ( is => 'lazy' );
+
+sub _build_picnic_agent { '30100;1.206.1-#15408' }
 
 =attr picnic_agent
 
@@ -192,15 +198,13 @@ versions get the page endpoints in a different format.
 
 =cut
 
-has picnic_did => (
-  is => 'ro',
-  lazy => 1,
-  default => sub {
-    # Generate a random device ID (16 hex chars)
-    my @chars = ('0'..'9', 'A'..'F');
-    return join '', map { $chars[rand @chars] } 1..16;
-  },
-);
+has picnic_did => ( is => 'lazy' );
+
+sub _build_picnic_did {
+  # Generate a random device ID (16 hex chars)
+  my @chars = ('0'..'9', 'A'..'F');
+  return join '', map { $chars[rand @chars] } 1..16;
+}
 
 =attr picnic_did
 
@@ -208,11 +212,16 @@ Picnic device identifier. Auto-generated random hex string if not provided.
 
 =cut
 
-has json => (
-  is => 'ro',
-  lazy => 1,
-  default => sub { return JSON::MaybeXS->new( utf8 => 1, convert_blessed => 1 ) },
-);
+has json => ( is => 'lazy' );
+
+sub _build_json { JSON::MaybeXS->new( utf8 => 1, convert_blessed => 1, canonical => 1 ) }
+
+=attr json
+
+The JSON encoder and decoder of the client, a L<JSON::MaybeXS> object with
+C<utf8>, C<convert_blessed> and C<canonical> switched on.
+
+=cut
 
 has _auth_cache => (
   is => 'ro',

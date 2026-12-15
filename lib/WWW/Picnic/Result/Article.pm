@@ -2,6 +2,7 @@ package WWW::Picnic::Result::Article;
 # ABSTRACT: Detailed Picnic product/article information
 our $VERSION = '0.102';
 use Moo;
+use namespace::clean;
 
 extends 'WWW::Picnic::Result';
 

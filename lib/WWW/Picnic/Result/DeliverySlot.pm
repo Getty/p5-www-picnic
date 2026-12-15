@@ -2,6 +2,7 @@ package WWW::Picnic::Result::DeliverySlot;
 # ABSTRACT: Picnic delivery time slot
 our $VERSION = '0.102';
 use Moo;
+use namespace::clean;
 
 extends 'WWW::Picnic::Result';
 

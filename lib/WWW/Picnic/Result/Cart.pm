@@ -2,6 +2,7 @@ package WWW::Picnic::Result::Cart;
 # ABSTRACT: Picnic shopping cart / order
 our $VERSION = '0.102';
 use Moo;
+use namespace::clean;
 
 extends 'WWW::Picnic::Result';
 

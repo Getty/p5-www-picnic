@@ -2,6 +2,7 @@ package WWW::Picnic::Result::Categories;
 # ABSTRACT: Collection of Picnic store categories
 our $VERSION = '0.102';
 use Moo;
+use namespace::clean;
 
 extends 'WWW::Picnic::Result';
 

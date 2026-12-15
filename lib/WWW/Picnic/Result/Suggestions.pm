@@ -2,6 +2,7 @@ package WWW::Picnic::Result::Suggestions;
 # ABSTRACT: Collection of Picnic search suggestions
 our $VERSION = '0.102';
 use Moo;
+use namespace::clean;
 
 extends 'WWW::Picnic::Result';
 
@@ -21,15 +22,13 @@ The API returns a plain list, reachable via L</all_suggestions>.
 
 =cut
 
-has suggestions => (
-  is => 'ro',
-  lazy => 1,
-  default => sub {
-    my $self = shift;
-    my $raw = $self->raw;
-    return ref $raw eq 'ARRAY' ? $raw : ( $raw->{suggestions} || [] );
-  },
-);
+has suggestions => ( is => 'lazy' );
+
+sub _build_suggestions {
+  my ( $self ) = @_;
+  my $raw = $self->raw;
+  return ref $raw eq 'ARRAY' ? $raw : ( $raw->{suggestions} || [] );
+}
 
 =attr suggestions
 
