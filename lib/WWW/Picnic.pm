@@ -727,4 +727,12 @@ L<WWW::Picnic::Result::Suggestions> object.
 
 =cut
 
+=seealso
+
+L<WWW::Picnic::Error> for the exception of a failed call,
+L<WWW::Picnic::Result> and its subclasses for the objects the methods return,
+L<picnic> for the command line client, L<https://picnic.app/> for the service.
+
+=cut
+
 1;

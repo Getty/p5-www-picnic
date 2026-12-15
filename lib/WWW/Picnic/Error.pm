@@ -108,4 +108,10 @@ The string form: C<WWW::Picnic error (METHOD PATH): message>.
 
 =cut
 
+=seealso
+
+L<WWW::Picnic>
+
+=cut
+
 1;

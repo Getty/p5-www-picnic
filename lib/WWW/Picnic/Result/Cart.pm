@@ -144,4 +144,10 @@ Arrayref of deposit charges (bottles, crates, etc.).
 
 =cut
 
+=seealso
+
+L<WWW::Picnic>, L<WWW::Picnic::Result>
+
+=cut
+
 1;

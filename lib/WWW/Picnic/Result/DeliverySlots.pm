@@ -59,4 +59,10 @@ Returns list of only available delivery slots.
 
 =cut
 
+=seealso
+
+L<WWW::Picnic>, L<WWW::Picnic::Result>
+
+=cut
+
 1;

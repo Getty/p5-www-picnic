@@ -140,4 +140,10 @@ Arrayref of active subscriptions (e.g., Picnic Plus).
 
 =cut
 
+=seealso
+
+L<WWW::Picnic>, L<WWW::Picnic::Result>
+
+=cut
+
 1;

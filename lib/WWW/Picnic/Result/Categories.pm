@@ -56,4 +56,10 @@ Returns total number of categories.
 
 =cut
 
+=seealso
+
+L<WWW::Picnic>, L<WWW::Picnic::Result>
+
+=cut
+
 1;

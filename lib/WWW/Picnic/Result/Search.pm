@@ -116,4 +116,10 @@ Returns the main search entity (usually matches the search term).
 
 =cut
 
+=seealso
+
+L<WWW::Picnic>, L<WWW::Picnic::Result>
+
+=cut
+
 1;

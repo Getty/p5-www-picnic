@@ -58,4 +58,10 @@ Returns total number of suggestions.
 
 =cut
 
+=seealso
+
+L<WWW::Picnic>, L<WWW::Picnic::Result>
+
+=cut
+
 1;

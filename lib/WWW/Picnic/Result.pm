@@ -50,4 +50,10 @@ sub _get {
   return $self->raw->{$key};
 }
 
+=seealso
+
+L<WWW::Picnic>, L<WWW::Picnic::Error>
+
+=cut
+
 1;

@@ -117,4 +117,10 @@ Arrayref of decorators (badges, labels, etc.) for UI display.
 
 =cut
 
+=seealso
+
+L<WWW::Picnic>, L<WWW::Picnic::Result>
+
+=cut
+
 1;

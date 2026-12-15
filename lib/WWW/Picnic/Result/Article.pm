@@ -211,4 +211,10 @@ Boolean indicating if product is perishable.
 
 =cut
 
+=seealso
+
+L<WWW::Picnic>, L<WWW::Picnic::Result>
+
+=cut
+
 1;

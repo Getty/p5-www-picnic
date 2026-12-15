@@ -129,4 +129,10 @@ Minimum order value in cents required for this slot.
 
 =cut
 
+=seealso
+
+L<WWW::Picnic>, L<WWW::Picnic::Result>
+
+=cut
+
 1;

@@ -95,4 +95,10 @@ Returns true if fully authenticated (has auth key and no 2FA pending).
 
 =cut
 
+=seealso
+
+L<WWW::Picnic>, L<WWW::Picnic::Result>
+
+=cut
+
 1;
