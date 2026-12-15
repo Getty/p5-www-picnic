@@ -1,0 +1,29 @@
+---
+class: standard
+completed: 2026-12-15T01:59:52Z
+created: 2026-12-15T01:24:21Z
+id: 18
+priority: high
+started: 2026-12-15T01:26:04Z
+status: done
+tags:
+- release
+- bug
+- auth
+title: Release-ready pass and the 401 at login for Dutch accounts
+updated: 2026-12-15T01:59:52Z
+---
+
+Two parts.
+
+1. Bring the dist to the current house standard and top condition: code review of lib/ and bin/, complete POD with a checked SYNOPSIS, README.md, Changes with the full release history and a clean NEXT section, cpanfile and minimum perl proven by a container run.
+
+2. A user of MCP::Picnic (GitHub Getty/p5-mcp-picnic issue 1) reports that the first login call for a Netherlands account (country nl, SMS two-factor) answers 401 Unauthorized, before any two-factor step. Compare our login request (endpoint, api version, client id, secret hashing, headers such as x-picnic-agent and x-picnic-did, user agent) with how the actively maintained clients log in today, find what differs and fix what is clearly outdated. No live account is available: back every change with a test of the exact request on the wire and name the source each value comes from.
+
+Done: both parts landed with tests, the Changes entry names the login change, the report says which differences were found and which remain unproven without a live account.
+
+2026-12-15 01:30 Login: ab8104a (app headers at login, UA okhttp/4.9.0, agent 1.206.1-#15408; source python-picnic-api2 client.py/session.py, picnic-api http-client.ts), 8d67f5b (error code in failed call). Unproven without NL account: whether the 401 is caused by missing x-picnic-* headers (picnic-api npm does not send them at login and works).
+
+2026-12-15 01:42 Commits so far: ab8104a login headers, 8d67f5b error code, 4e9af6a dist.ini holder, e134c0d country/api_version, 59204c8 search order, 50a3f4c no 2FA code, b4dc2d3 wrappers exec, f09f7b8 Moo layout, 97e4107 login display, 95f3a13 exit status POD (also carries cpanfile perl 5.010 + Test::More 0.94 and a t/country.t tweak by a staging slip), 1ea665c synopsis test, ccd2d5e README, 892ab51 Changes, a83e78e SEE ALSO. Also found: bin/picnic parse_iso8601 adds +3600 to Z times and ignores the offset, then localtime: slot times wrong outside CET/UTC - unproven what the real API sends, not built.
+
+Ready for review, see worker report; min perl 5.010 proven in perl:5.10 container
